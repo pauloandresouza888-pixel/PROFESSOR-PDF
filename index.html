@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0f23">
+<meta name="description" content="Transforme PDFs em videoaulas animadas com IA. Professor virtual, voz realista em PT-BR e animações explicativas.">
+<title>PDF Professor IA</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="apple-touch-icon" href="assets/images/icon-192.png">
+</head>
+<body>
+
+<!-- PWA Install Prompt -->
+<div class="pwa-prompt" id="pwaPrompt">
+  <div class="pwa-prompt-content">
+    <span class="pwa-prompt-icon">📲</span>
+    <div class="pwa-prompt-text">
+      <strong>Adicione à tela inicial</strong>
+      <span>Toque em Compartilhar → Adicionar à Tela de Início</span>
+    </div>
+    <button class="pwa-prompt-close" onclick="dismissPWA()">✕</button>
+  </div>
+</div>
+
+<!-- Demo Badge -->
+<div class="demo-badge">🧪 VERSÃO DEMO — SIMULAÇÃO</div>
+
+<!-- ==================== SCREEN: HOME ==================== -->
+<div class="screen active" id="screen-home">
+  <div class="header safe-top">
+    <div class="logo">
+      <div class="logo-icon">📚</div>
+      PDF Professor IA
+    </div>
+    <button class="btn-icon" onclick="showSettings()" aria-label="Configurações">⚙️</button>
+  </div>
+
+  <div class="hero">
+    <div class="hero-avatar">🎓</div>
+    <h1>Transforme PDFs em <span>Videoaulas</span></h1>
+    <p>Envie qualquer PDF e nossa IA cria uma aula animada completa com professor virtual</p>
+  </div>
+
+  <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+    <span class="icon">📄</span>
+    <h3>Toque para enviar PDF</h3>
+    <p>ou arraste um arquivo aqui</p>
+    <input type="file" id="fileInput" accept=".pdf" onchange="handleFileSelect(event)">
+  </div>
+
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon" style="background: rgba(99,102,241,0.15);">🎙️</div>
+      <h4>Voz Realista</h4>
+      <p>Professor com voz natural em PT-BR</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background: rgba(139,92,246,0.15);">🧑‍🏫</div>
+      <h4>Avatar Animado</h4>
+      <p>Professor virtual com lip-sync</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background: rgba(168,85,247,0.15);">✨</div>
+      <h4>Animações</h4>
+      <p>Gráficos e conceitos animados</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background: rgba(236,72,153,0.15);">🎯</div>
+      <h4>Didática Real</h4>
+      <p>Exemplos, analogias e resumo</p>
+    </div>
+  </div>
+
+  <div class="recent-section" id="recentSection" style="display:none;">
+    <div class="section-header">
+      <h3>📚 Aulas Recentes</h3>
+      <button class="btn-text" onclick="switchTab('library')">Ver todas</button>
+    </div>
+    <div class="recent-list" id="recentList"></div>
+  </div>
+
+  <div class="nav-spacer"></div>
+</div>
+
+<!-- ==================== SCREEN: PROCESSING ==================== -->
+<div class="screen" id="screen-processing">
+  <div class="header safe-top">
+    <button class="btn-icon" onclick="goHome()" aria-label="Voltar">←</button>
+    <div class="header-title">Criando Aula</div>
+    <div style="width:40px;"></div>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-header">
+      <div class="progress-avatar speaking" id="professorAvatar">🧑‍🏫</div>
+      <div>
+        <div class="progress-title" id="progressTitle">Analisando PDF...</div>
+        <div class="progress-subtitle" id="progressSubtitle">Prof. Carlos está preparando sua aula</div>
+      </div>
+    </div>
+
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar" style="width: 5%"></div>
+    </div>
+
+    <div class="audio-wave" id="audioWave">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="progress-steps" id="progressSteps">
+      <div class="progress-step active" data-step="1">
+        <div class="step-icon processing">📄</div>
+        <div class="step-text">Extraindo conteúdo do PDF</div>
+      </div>
+      <div class="progress-step" data-step="2">
+        <div class="step-icon pending">📝</div>
+        <div class="step-text">Criando roteiro didático</div>
+      </div>
+      <div class="progress-step" data-step="3">
+        <div class="step-icon pending">🎙️</div>
+        <div class="step-text">Gerando voz do professor</div>
+      </div>
+      <div class="progress-step" data-step="4">
+        <div class="step-icon pending">🎨</div>
+        <div class="step-text">Criando imagens e animações</div>
+      </div>
+      <div class="progress-step" data-step="5">
+        <div class="step-icon pending">🧑‍🏫</div>
+        <div class="step-text">Renderizando avatar do professor</div>
+      </div>
+      <div class="progress-step" data-step="6">
+        <div class="step-icon pending">🎬</div>
+        <div class="step-text">Compondo videoaula final</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-buttons">
+    <button class="btn btn-secondary" onclick="cancelProcessing()">Cancelar</button>
+  </div>
+
+  <div class="nav-spacer"></div>
+</div>
+
+<!-- ==================== SCREEN: VIDEO PLAYER ==================== -->
+<div class="screen" id="screen-video">
+  <div class="header safe-top">
+    <button class="btn-icon" onclick="goLibrary()" aria-label="Voltar">←</button>
+    <div class="header-title" id="videoTitleHeader">Introdução à Física Quântica</div>
+    <button class="btn-icon" onclick="showShare()" aria-label="Compartilhar">↗️</button>
+  </div>
+
+  <div class="video-player" id="videoContainer">
+    <div class="video-canvas">
+      <div class="video-bg-glow glow-1"></div>
+      <div class="video-bg-glow glow-2"></div>
+
+      <div class="video-avatar" id="videoAvatar">🧑‍🏫</div>
+
+      <div class="video-slide">
+        <div class="video-slide-label">AULA 1 — INTRODUÇÃO</div>
+        <div class="video-slide-text" id="slideText">O que é Física Quântica?</div>
+      </div>
+
+      <div class="video-overlay" id="playOverlay" onclick="togglePlay()">
+        <div class="play-btn">▶️</div>
+      </div>
+
+      <div class="video-progress-bar">
+        <div class="video-progress-fill" id="videoProgress"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="video-info">
+    <h2 class="video-title" id="videoTitle">Introdução à Física Quântica</h2>
+    <p class="video-meta">Gerado há 2 minutos • 8:42 • <span id="videoProfessor">Prof. Carlos</span></p>
+
+    <div class="video-actions">
+      <button class="btn btn-primary" style="flex:1;" onclick="togglePlay()">
+        <span id="playBtnText">▶️ Assistir</span>
+      </button>
+      <button class="btn btn-secondary btn-square" onclick="downloadVideo()">⬇️</button>
+    </div>
+
+    <div class="transcript-section">
+      <div class="transcript-header">
+        <h3>📝 Roteiro da Aula</h3>
+        <button class="btn-text" onclick="toggleTranscript()">Recolher</button>
+      </div>
+      <div class="transcript" id="transcript">
+        <div class="transcript-line active"><span class="transcript-time">00:00</span> Olá, pessoal! Sou o Professor Carlos e hoje vamos explorar um dos temas mais fascinantes da ciência...</div>
+        <div class="transcript-line"><span class="transcript-time">00:18</span> A Física Quântica estuda o comportamento da matéria e da energia em escalas atômicas e subatômicas.</div>
+        <div class="transcript-line"><span class="transcript-time">00:42</span> Imagine que você está jogando uma moeda. Clássicamente, ela cai cara ou coroa. Mas no mundo quântico...</div>
+        <div class="transcript-line"><span class="transcript-time">01:15</span> O gato de Schrödinger é o exemplo mais famoso. Até observarmos, o gato está vivo E morto simultaneamente!</div>
+        <div class="transcript-line"><span class="transcript-time">02:30</span> A dualidade onda-partícula mostra que a luz se comporta como onda E partícula, dependendo da observação.</div>
+        <div class="transcript-line"><span class="transcript-time">03:45</span> O princípio da incerteza de Heisenberg nos diz que não podemos conhecer posição e velocidade com precisão absoluta.</div>
+        <div class="transcript-line"><span class="transcript-time">05:10</span> Na prática, a quântica está em todos os seus eletrônicos: transistores, lasers, LEDs e computadores quânticos.</div>
+        <div class="transcript-line"><span class="transcript-time">06:30</span> Vamos recapitular: vimos dualidade, superposição, incerteza e aplicações práticas no mundo real.</div>
+        <div class="transcript-line"><span class="transcript-time">07:45</span> Na próxima aula, vamos mergulhar nas equações de Schrödinger. Até lá!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-spacer"></div>
+</div>
+
+<!-- ==================== SCREEN: LIBRARY ==================== -->
+<div class="screen" id="screen-library">
+  <div class="header safe-top">
+    <div class="logo">
+      <div class="logo-icon">📚</div>
+      Minhas Aulas
+    </div>
+    <button class="btn-icon" onclick="showSettings()" aria-label="Configurações">⚙️</button>
+  </div>
+
+  <div id="libraryContent">
+    <div class="empty-state">
+      <div class="empty-icon">📂</div>
+      <h3>Nenhuma aula ainda</h3>
+      <p>Envie um PDF na tela inicial para criar sua primeira videoaula</p>
+      <button class="btn btn-primary" style="margin-top:20px;" onclick="goHome()">📄 Enviar PDF</button>
+    </div>
+  </div>
+
+  <div class="nav-spacer"></div>
+</div>
+
+<!-- ==================== SCREEN: SETTINGS ==================== -->
+<div class="screen" id="screen-settings">
+  <div class="header safe-top">
+    <button class="btn-icon" onclick="goBack()" aria-label="Voltar">←</button>
+    <div class="header-title">Configurações</div>
+    <div style="width:40px;"></div>
+  </div>
+
+  <div class="section-title">🎙️ Voz do Professor</div>
+  <div class="card settings-card" onclick="showVoiceModal()">
+    <div class="card-header">
+      <div class="card-thumb">🎙️</div>
+      <div class="card-info">
+        <div class="card-title" id="selectedVoiceName">Prof. Carlos</div>
+        <div class="card-meta">Masculino, didático e calmo</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="section-title">🧑‍🏫 Avatar</div>
+  <div class="card settings-card">
+    <div class="card-header">
+      <div class="card-thumb">🧑‍🏫</div>
+      <div class="card-info">
+        <div class="card-title">Professor Formal</div>
+        <div class="card-meta">Terno, óculos, fundo escuro</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="section-title">⚙️ Preferências</div>
+  <div class="card">
+    <div class="setting-row">
+      <div class="setting-label">
+        <strong>🎨 Animações visuais</strong>
+        <span>Gráficos e conceitos animados</span>
+      </div>
+      <div class="toggle on" onclick="toggleSwitch(this)"></div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">
+        <strong>🖼️ Imagens explicativas</strong>
+        <span>Gerar imagens para cada conceito</span>
+      </div>
+      <div class="toggle on" onclick="toggleSwitch(this)"></div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">
+        <strong>📋 Mostrar roteiro</strong>
+        <span>Exibir transcript junto ao vídeo</span>
+      </div>
+      <div class="toggle on" onclick="toggleSwitch(this)"></div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">
+        <strong>🔔 Notificações</strong>
+        <span>Alertar quando aula estiver pronta</span>
+      </div>
+      <div class="toggle on" onclick="toggleSwitch(this)"></div>
+    </div>
+  </div>
+
+  <div class="section-title">📊 Qualidade do Vídeo</div>
+  <div class="card">
+    <select class="select-box" id="qualitySelect">
+      <option value="1080">🎬 1080p Full HD (recomendado)</option>
+      <option value="720">📺 720p HD</option>
+      <option value="480">📱 480p (mais rápido)</option>
+    </select>
+  </div>
+
+  <div class="section-title">ℹ️ Sobre</div>
+  <div class="card">
+    <div class="setting-row">
+      <div class="setting-label">
+        <strong>Versão</strong>
+        <span>PDF Professor IA v1.0.0</span>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">
+        <strong>Arquitetura</strong>
+        <span>Frontend: Next.js • Backend: FastAPI • IA: GPT-4o + ElevenLabs</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-buttons">
+    <button class="btn btn-secondary">❓ Ajuda e Suporte</button>
+    <button class="btn btn-ghost danger">🚪 Sair da Conta</button>
+  </div>
+
+  <div class="nav-spacer"></div>
+</div>
+
+<!-- ==================== BOTTOM NAVIGATION ==================== -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('home')" data-tab="home">
+    <span class="nav-icon">🏠</span>
+    <span>Início</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('library')" data-tab="library">
+    <span class="nav-icon">📚</span>
+    <span>Aulas</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('settings')" data-tab="settings">
+    <span class="nav-icon">⚙️</span>
+    <span>Ajustes</span>
+  </button>
+</nav>
+
+<!-- ==================== VOICE MODAL ==================== -->
+<div class="modal-overlay" id="voiceModal" onclick="closeVoiceModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <h3 class="modal-title">Escolher Voz</h3>
+
+    <div class="voice-option selected" data-voice="carlos" onclick="selectVoice(this, 'Prof. Carlos', 'Masculino, didático e calmo', '🧑‍🏫')">
+      <div class="voice-avatar">🧑‍🏫</div>
+      <div class="voice-info">
+        <h4>Prof. Carlos</h4>
+        <p>Masculino, didático e calmo</p>
+      </div>
+      <div class="voice-play">▶️</div>
+    </div>
+
+    <div class="voice-option" data-voice="ana" onclick="selectVoice(this, 'Profª. Ana', 'Feminina, clara e envolvente', '👩‍🏫')">
+      <div class="voice-avatar" style="background: linear-gradient(135deg, #ec4899, #f472b6);">👩‍🏫</div>
+      <div class="voice-info">
+        <h4>Profª. Ana</h4>
+        <p>Feminina, clara e envolvente</p>
+      </div>
+      <div class="voice-play">▶️</div>
+    </div>
+
+    <div class="voice-option" data-voice="renato" onclick="selectVoice(this, 'Prof. Renato', 'Masculino, explicativo e paciente', '👨‍🔬')">
+      <div class="voice-avatar" style="background: linear-gradient(135deg, #22c55e, #4ade80);">👨‍🔬</div>
+      <div class="voice-info">
+        <h4>Prof. Renato</h4>
+        <p>Masculino, explicativo e paciente</p>
+      </div>
+      <div class="voice-play">▶️</div>
+    </div>
+
+    <div class="voice-option" data-voice="carla" onclick="selectVoice(this, 'Profª. Carla', 'Feminina, autoridade e confiança', '👩‍💼')">
+      <div class="voice-avatar" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">👩‍💼</div>
+      <div class="voice-info">
+        <h4>Profª. Carla</h4>
+        <p>Feminina, autoridade e confiança</p>
+      </div>
+      <div class="voice-play">▶️</div>
+    </div>
+
+    <button class="btn btn-primary" style="margin-top:16px;" onclick="closeVoiceModal()">Confirmar</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
